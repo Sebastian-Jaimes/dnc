@@ -1,0 +1,33 @@
+# Manifiesto del producto (PRD-01, UNI-008)
+# Fija qué revisión o versión de cada parte funciona junta en esta versión del producto.
+# Claves en inglés; valores y comentarios en español (UNI-020).
+product: dnc
+code: DNC
+version: v0.1.0          # semver del producto
+gate: concepto           # concepto | evt | dvt | pvt | produccion
+parts:
+  hw:
+    repo: github.com/Sebastian-Jaimes/dnc_hw
+    part_number: DNC-H-001
+    version: P1          # sin liberar
+  fw:
+    repo: github.com/Sebastian-Jaimes/dnc_fw
+    part_number: DNC-F-001
+    version: v0.1.0      # sin liberar
+  mech:
+    repo: github.com/Sebastian-Jaimes/dnc_mech
+    part_number: DNC-M-001
+    version: P1          # sin liberar
+# Ejemplo (clave = sufijo del repo, UNI-012):
+#   hw:
+#     repo: github.com/<cuenta>/dnc_hw
+#     part_number: DNC-H-001
+#     version: P1        # placas y mecánica: P1, P2… luego A, B… (UNI-006)
+#   hw_esc:              # pieza adicional de la misma disciplina
+#     repo: github.com/<cuenta>/dnc_hw_esc
+#     part_number: DNC-H-002
+#     version: P1
+#   fw:
+#     repo: github.com/<cuenta>/dnc_fw
+#     part_number: DNC-F-001
+#     version: v0.1.0    # semver (UNI-007)
