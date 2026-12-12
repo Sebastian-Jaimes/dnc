@@ -30,7 +30,7 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 | BUZZER | PA8 (41) | TIM1_CH1 | F405 | PWM 4 kHz |
 | LED_ERROR | PB4 (56) | GPIO | F405 | Activo en bajo |
 | LED_STATUS | PB5 (57) | GPIO | F405 | Activo en bajo |
-| GPS_TX | PA9 (42) | USART1_TX | F405 | Conector GPS (hoja Interfaz). PA9 es también VBUS del OTG FS: desactivar VBUS sensing en FW. En el bring-up, el conector GPS sirve como consola UART |
+| GPS_TX | PA9 (42) | USART1_TX | F405 | Conector GPS (hoja `interface-f405`). PA9 es también VBUS del OTG FS: desactivar VBUS sensing en FW. En el bring-up, el conector GPS sirve como consola UART |
 | GPS_RX | PA10 (43) | USART1_RX | F405 | Conector GPS; también llega a PC5 del G0B1 (escucha) |
 | RC_TX / RC_RX | PB10 (29) / PB11 (30) | USART3 | F405 | ELRS/CRSF. Por hacer en el esquemático |
 | VTX_TX / VTX_RX | PC6 (37) / PC7 (38) | USART6 | F405 | VTX digital (MSP DisplayPort). Por hacer en el esquemático |
@@ -49,8 +49,8 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 
 **Conectores** (footprint TBD):
 - **PROG (hoja STM32F405):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
-- **GPS (hoja Interfaz, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA y BARO_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
-- **ELRS (hoja Interfaz, pads):** 5V · RC_TX · RC_RX · GND, con ESD
+- **GPS (hoja `interface-f405`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA y BARO_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
+- **ELRS (hoja `interface-f405`, pads):** 5V · RC_TX · RC_RX · GND, con ESD
 
 **Libres en el F405:** PC1–PC3, PC13, PB3, PB6/PB7.
 
