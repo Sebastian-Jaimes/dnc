@@ -48,9 +48,12 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 | LINK_IRQ | PC0 (8) | EXTI0 | F405 ← G0B1 | "Dato listo" del G0B1 |
 
 **Conectores** (footprint TBD):
-- **PROG (hoja STM32F405):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
+- **PROG (hoja `mcu-f405`):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
 - **GPS (hoja `interface-f405`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA y BARO_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
 - **ELRS (hoja `interface-f405`, pads):** 5V · RC_TX · RC_RX · GND, con ESD
+- **LiDAR (hoja `interface-g0b1`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 LIDAR_TX · 3 LIDAR_RX · 4 LIDAR_SCL · 5 LIDAR_SDA · 6 GND. ESD en las 4 señales; pull-ups de 4.7 kΩ a 3V3_SYS
+- **EXP (hoja `interface-g0b1`, JST-GH 6 pines):** 1 5V_SYS · 2 EXP_TX · 3 EXP_RX · 4 EXP_SCL · 5 EXP_SDA · 6 GND. ESD en las 4 señales; pull-ups de 4.7 kΩ a 3V3_SYS
+- **PAYLOAD (hoja `interface-g0b1`, JST-GH 6 pines):** 1 5V_SYS · 2 LED_DATA · 3 GIMBAL_PWM1 · 4 GIMBAL_PWM2 · 5 CAM_TRIG · 6 GND. ESD con VBUS a 5V_SYS; los servos se alimentan desde fuera (BEC)
 
 **Libres en el F405:** PC1–PC3, PC13, PB3, PB6/PB7.
 
@@ -73,14 +76,14 @@ Funciones alternativas verificadas contra la base de pines de ST (símbolo `MCU_
 | GPS_RX | PC5 (26) | USART3_RX | Misma red que PA10 del F405 (salida del módulo GPS). Solo escucha (NMEA/UBX, geotag); nunca transmite |
 | (USART3_TX) | PC4 (25) | USART3_TX | Reservado por CubeMX al activar la USART3; sin conectar. En FW, USART3 en solo recepción |
 | GPS_PPS | PA15 (47) | TIM2_CH1 (captura, 32 bits) | Opcional: el conector GPS tiene 6 pines, el PPS necesita un pad o pin extra |
-| LEDSTRIP | PC6 (38) | TIM3_CH1 + DMA | LEDs direccionables (WS2812) |
+| LEDSTRIP | PC6 (38) | TIM3_CH1 + DMA | LEDs direccionables (WS2812); buffer 74AHCT1G125 a 5 V + 330 Ω → LED_DATA |
 | GIMBAL_PWM1 / GIMBAL_PWM2 | PC7 (39) / PC8 (48) | TIM3_CH2 / TIM3_CH3 | Servos o gimbal |
 | CAM_TRIG | PC9 (49) | TIM3_CH4 / GPIO | Disparo de cámara |
 | LIDAR_TX / LIDAR_RX | PB6 (60) / PB7 (61) | USART1 | Conector LiDAR |
 | LIDAR_SCL / LIDAR_SDA | PB8 (62) / PB9 (63) | I2C1 | Mismo conector |
 | EXP_TX / EXP_RX | PA2 (19) / PA3 (20) | USART2 | Conector de expansión |
 | EXP_SCL / EXP_SDA | PB10 (30) / PB11 (31) | I2C2 | Conector de expansión |
-| DBG_TX_G0 / DBG_RX_G0 | PC10 (64) / PC11 (1) | USART4 | Consola del G0 (opcional) |
+| DBG_TX_G0 / DBG_RX_G0 | PC10 (64) / PC11 (1) | USART4 | Consola del G0, en test points |
 | LED_G0 | PC12 (2) | GPIO | LED de estado del G0B1 |
 | SWDIO_G0 / SWCLK_G0 | PA13 (45) / PA14 (46) | SWD | PA14 es también BOOT0: sin pull externo; arranque por option bytes (nBOOT_SEL) |
 | NRST_G0 | PF2-NRST (12) | Reset | 100 nF a GND + conector SWD del G0 |
