@@ -29,6 +29,40 @@ F405 ⇄ SPI2 + DMA + IRQ ⇄ G0B1
 | Tensión | Divisor 10k/1k | VBAT_SENSE |
 | Límite de corriente | XT60: ~30 A cont. / ~60 A pico | Por confirmar |
 
+## Presupuesto de corriente por riel
+
+Peor caso por carga. **DS** = máximo de la hoja de datos; **Asig.** = límite de diseño (el módulo elegido debe quedar por debajo). Eficiencia del TPS62162 asumida en 85 % (por medir en el bring-up).
+
+| Riel (fuente, capacidad) | Carga | Corriente | Origen |
+|---|---|---|---|
+| **3V3_SEN** (LP5907, 250 mA) | BMI270 (A+G, modo performance) | 0,97 mA | DS (BMI270) |
+| | BMP581 (pico) | 0,26 mA | DS (BST-BMP581-DS004) |
+| | Pull-ups de I2C1 (2 × 4,7 kΩ) | 1,4 mA | Cálculo |
+| | **Total** | **≈ 3 mA (1 %)** | |
+| **3V3_SYS** (TPS62162, 1 A) | STM32F405, 168 MHz, todos los periféricos, 85 °C | 102 mA | DS8626, tabla 20 |
+| | STM32G0B1, 64 MHz (9,1 mA) + periféricos | 20 mA | DS13560, tabla 28 + Asig. |
+| | microSD (escritura) | 200 mA | Asig. |
+| | LEDs de estado y de riel | 8 mA | Cálculo |
+| | Pull-ups de LiDAR y EXP, INA169 | 4 mA | Cálculo + Asig. |
+| | **Total** | **≈ 335 mA (34 %)** | |
+| **5V_SYS** (TPS54331, 3 A) | Entrada del TPS62162 (335 mA × 3,3 V / 0,85 / 5 V) | 260 mA | Cálculo |
+| | Entrada del LP5907 | 3 mA | Cálculo |
+| | GPS + brújula | 100 mA | Asig. (M10Q-5883: 13 mA) |
+| | Receptor ELRS | 150 mA | Asig. |
+| | LiDAR | 150 mA | Asig. (TFmini-S: ≤ 140 mA promedio) |
+| | Expansión (EXP) | 300 mA | Asig. |
+| | PAYLOAD: tira de LEDs + lógica | 1000 mA | Asig. (limitar n.º de LEDs/brillo en firmware) |
+| | Buzzer y LED de riel | 8 mA | `dnc_hw/docs/decisions.md` + cálculo |
+| | **Total** | **≈ 1,97 A (66 %)** | |
+| **VIN_MTR** (batería 4S, XT60) | ESC ×4 | 4 × 15 A = 60 A | `dnc_hw/docs/decisions.md` |
+| | VTX digital | ≤ 2 A | Asig. (FB5 ≥ 2 A) |
+| | Buck de 5 V (1,97 A × 5 V / 0,9 / 14,8 V) | ≈ 0,75 A | Cálculo (eficiencia asumida 90 %) |
+
+**Conclusiones:**
+- 3V3_SEN, 3V3_SYS y 5V_SYS tienen margen; 5V_SYS solo si la tira de LEDs se limita a 1 A.
+- Solo con USB (500 mA) alcanza para MCUs y SD, no para todos los periféricos: en USB, el firmware apaga la tira de LEDs.
+- VIN_MTR: 4 ESC a 15 A suman 60 A, el doble de los ~30 A continuos del XT60 (por confirmar). Definir la corriente continua real del MVP1 (motor y hélice): fija el conector, la potencia del shunt R19 y el cobre del PCB.
+
 ## Sensores y periféricos
 | Bloque | Parte | Bus / notas |
 |---|---|---|
