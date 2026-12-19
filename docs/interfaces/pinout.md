@@ -32,8 +32,8 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 | LED_STATUS | PB5 (57) | GPIO | F405 | Activo en bajo |
 | GPS_TX | PA9 (42) | USART1_TX | F405 | Conector GPS (hoja `interface-f405`). PA9 es también VBUS del OTG FS: desactivar VBUS sensing en FW. En el bring-up, el conector GPS sirve como consola UART |
 | GPS_RX | PA10 (43) | USART1_RX | F405 | Conector GPS; también llega a PC5 del G0B1 (escucha) |
-| RC_TX / RC_RX | PB10 (29) / PB11 (30) | USART3 | F405 | ELRS/CRSF. Por hacer en el esquemático |
-| VTX_TX / VTX_RX | PC6 (37) / PC7 (38) | USART6 | F405 | VTX digital (MSP DisplayPort). Por hacer en el esquemático |
+| RC_TX / RC_RX | PB10 (29) / PB11 (30) | USART3 | F405 | ELRS/CRSF, pads con ESD |
+| VTX_TX / VTX_RX | PC6 (37) / PC7 (38) | USART6 | F405 | VTX digital (MSP DisplayPort), conector J8 |
 | OSD_CS_RSV | PA15 (50) | GPIO_Analog | F405 | Reservado para el CS de la placa hija de OSD analógico; sin conectar en el MVP1 |
 | USB_DN | PA11 (44) | OTG_FS_DM | F405 | Vía USBLC6-2 |
 | USB_DP | PA12 (45) | OTG_FS_DP | F405 | |
@@ -42,15 +42,16 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 | NRST_F4 | NRST (7) | Reset | F405 | Conector PROG, pin 4; pull-up de 10 k + 100 nF + pulsador; también lo maneja el G0B1 (watchdog, drenador abierto) |
 | BOOT0_F4 | BOOT0 (60) | — | F405 | Pull-down de 10 k; pull-up en DNP: puentear sus pads para entrar en DFU |
 | BOOT1_F4 | PB2 (28) | — | F405 | Pull-down de 10 k; pull-up en DNP |
-| HSE_IN_F4 / HSE_OUT_F4 | PH0 (5) / PH1 (6) | HSE | F405 | Cristal de 8 MHz; capacitores TBD según CL |
+| HSE_IN_F4 / HSE_OUT_F4 | PH0 (5) / PH1 (6) | HSE | F405 | Cristal ECS-80-18-30-JGN-TR (CL 18 pF); cargas de 27 pF C0G |
 | LSE_IN_F4 / LSE_OUT_F4 | PC14 (3) / PC15 (4) | LSE | F405 | 32,768 kHz, DNP |
 | LINK_CS / SCK / MISO / MOSI | PB12–PB15 (33–36) | SPI2 (maestro) | F405 | Enlace con el G0B1; compartido con el OSD futuro. Aún sin cablear |
 | LINK_IRQ | PC0 (8) | EXTI0 | F405 ← G0B1 | "Dato listo" del G0B1 |
 
-**Conectores** (footprint TBD):
-- **PROG (hoja `mcu-f405`):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
+**Conectores:**
+- **PROG (hoja `mcu-f405`, JST-SH 5 pines; mismo pinout en el PROG del G0B1):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
 - **GPS (hoja `interface-f405`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA y BARO_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
 - **ELRS (hoja `interface-f405`, pads):** 5V · RC_TX · RC_RX · GND, con ESD
+- **VTX (hoja `interface-f405`, JST-SH 6 pines, pinout DJI O3/O4):** 1 VBAT_VTX · 2 GND · 3 VTX_TX (TX del F405) · 4 VTX_RX · 5 GND · 6 sin conectar (SBUS de DJI). ESD en TX/RX; VBAT filtrada con FB5 + 47 µF + 10 µF
 - **LiDAR (hoja `interface-g0b1`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 LIDAR_TX · 3 LIDAR_RX · 4 LIDAR_SCL · 5 LIDAR_SDA · 6 GND. ESD en las 4 señales; pull-ups de 4.7 kΩ a 3V3_SYS
 - **EXP (hoja `interface-g0b1`, JST-GH 6 pines):** 1 5V_SYS · 2 EXP_TX · 3 EXP_RX · 4 EXP_SCL · 5 EXP_SDA · 6 GND. ESD en las 4 señales; pull-ups de 4.7 kΩ a 3V3_SYS
 - **PAYLOAD (hoja `interface-g0b1`, JST-GH 6 pines):** 1 5V_SYS · 2 LED_DATA · 3 GIMBAL_PWM1 · 4 GIMBAL_PWM2 · 5 CAM_TRIG · 6 GND. ESD con VBUS a 5V_SYS; los servos se alimentan desde fuera (BEC)
@@ -61,7 +62,7 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 
 ### G0B1 (LQFP64)
 
-Funciones alternativas verificadas contra la base de pines de ST (símbolo `MCU_ST_STM32G0:STM32G0B1RETx` de KiCad). Validado en CubeMX: `firmware/dnc_mission/dnc_mission.ioc`. El F405 está validado en `firmware/dnc_flight/dnc_flight.ioc` (pines, reloj y DMA). El G0B1 tiene DMAMUX: cualquier petición de DMA va a cualquier canal, así que no hay conflictos de streams como en el F405.
+Funciones alternativas verificadas contra la base de pines de ST (símbolo `MCU_ST_STM32G0:STM32G0B1RBTx` de KiCad; RBT6 de 128 KB, mismo pinout que la RET6). Validado en CubeMX: `firmware/dnc_mission/dnc_mission.ioc`. El F405 está validado en `firmware/dnc_flight/dnc_flight.ioc` (pines, reloj y DMA). El G0B1 tiene DMAMUX: cualquier petición de DMA va a cualquier canal, así que no hay conflictos de streams como en el F405.
 
 | Red | Pin (LQFP64) | Periférico | Notas |
 |---|---|---|---|
@@ -87,7 +88,7 @@ Funciones alternativas verificadas contra la base de pines de ST (símbolo `MCU_
 | LED_G0 | PC12 (2) | GPIO | LED de estado del G0B1 |
 | SWDIO_G0 / SWCLK_G0 | PA13 (45) / PA14 (46) | SWD | PA14 es también BOOT0: sin pull externo; arranque por option bytes (nBOOT_SEL) |
 | NRST_G0 | PF2-NRST (12) | Reset | 100 nF a GND + conector SWD del G0 |
-| HSE_IN_G0 / HSE_OUT_G0 | PF0 (10) / PF1 (11) | HSE | Cristal de 8 MHz (ya en la hoja); capacitores TBD según CL |
+| HSE_IN_G0 / HSE_OUT_G0 | PF0 (10) / PF1 (11) | HSE | Cristal ECS-80-18-30-JGN-TR (CL 18 pF); cargas de 27 pF C0G |
 | LSE_IN_G0 / LSE_OUT_G0 | PC14 (4) / PC15 (5) | LSE | DNP si no se usa RTC |
 | VDD / VBAT | 8 / 6 | Alimentación | 3V3_SYS; desacople en cada pin |
 | VREF+ | 7 | Referencia del ADC | A VDD con filtro (1 µF + 100 nF); define la exactitud del ADC redundante |
