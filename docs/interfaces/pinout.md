@@ -17,8 +17,8 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 | IMU_MOSI | PA7 (23) | SPI1_MOSI | F405 | |
 | IMU_INT | PC4 (24) | EXTI4 | F405 | INT1 del BMI270; push-pull en FW (sin pull-up) |
 | BARO_INT | PC5 (25) | EXTI5 | F405 | BMP581; push-pull en FW (sin pull-up) |
-| BARO_SCL | PB8 (61) | I2C1_SCL | F405 | BMP581 + brújula del GPS (bus compartido); pull-up de 4,7 k |
-| BARO_SDA | PB9 (62) | I2C1_SDA | F405 | |
+| I2C1_SCL | PB8 (61) | I2C1_SCL | F405 | BMP581 + brújula del GPS (bus compartido, alias I2C_EXT); pull-up de 4,7 k |
+| I2C1_SDA | PB9 (62) | I2C1_SDA | F405 | |
 | VBAT_SENSE | PB0 (26) | ADC | F405 | Divisor 10k/1k |
 | CURR_SENSE | PB1 (27) | ADC | F405 | INA169 |
 | SD_D0 | PC8 (39) | SDIO_D0 | F405 | Pull-up de 47 k; vía TPD6F002 |
@@ -49,7 +49,7 @@ Fuente: esquemático (`electronics/DNC/`); la columna Red usa los nombres de red
 
 **Conectores:**
 - **PROG (hoja `mcu-f405`, JST-SH 5 pines; mismo pinout en el PROG del G0B1):** 1 3V3_SYS · 2 SWDIO_F4 · 3 SWCLK_F4 · 4 NRST_F4 · 5 GND
-- **GPS (hoja `interface-f405`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA y BARO_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
+- **GPS (hoja `interface-f405`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 GPS_TX · 3 GPS_RX · 4 GPS_SCL · 5 GPS_SDA · 6 GND. ESD en las 4 señales; R serie de 22 Ω entre GPS_SCL/SDA e I2C1_SCL/SDA. Consola de depuración: USB CDC o RTT por SWD
 - **ELRS (hoja `interface-f405`, pads):** 5V · RC_TX · RC_RX · GND, con ESD
 - **VTX (hoja `interface-f405`, JST-SH 6 pines, pinout DJI O3/O4):** 1 VBAT_VTX · 2 GND · 3 VTX_TX (TX del F405) · 4 VTX_RX · 5 GND · 6 sin conectar (SBUS de DJI). ESD en TX/RX; VBAT filtrada con FB5 + 47 µF + 10 µF
 - **LiDAR (hoja `interface-g0b1`, JST-GH 6 pines, orden Pixhawk):** 1 5V_SYS · 2 LIDAR_TX · 3 LIDAR_RX · 4 LIDAR_SCL · 5 LIDAR_SDA · 6 GND. ESD en las 4 señales; pull-ups de 4.7 kΩ a 3V3_SYS
